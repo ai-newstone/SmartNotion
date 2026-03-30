@@ -1,50 +1,43 @@
-# 简单测试脚本
-print("=== 测试开始 ===")
+import traceback
+import sys
 
-# 测试任务管理器
-print("\n测试 TaskManager:")
+print("=== 简单测试模式 ===")
+print(f"Python 版本: {sys.version}")
 try:
-    from task_manager import TaskManager
-    tm = TaskManager()
-    # 添加测试任务
-    task = tm.add_task(
-        title="测试任务",
-        description="这是一个测试任务",
-        priority="high",
-        due_date="2026-03-29"
-    )
-    print(f"添加任务成功: {task['title']}")
+    # 导入必要的模块
+    import os
+    from dotenv import load_dotenv
     
-    # 获取所有任务
-    tasks = tm.get_all_tasks()
-    print(f"当前任务数量: {len(tasks)}")
+    # 加载环境变量
+    load_dotenv()
+    print("环境变量加载成功")
     
-    # 完成任务
-    if tasks:
-        task_id = tasks[0]['id']
-        completed_task = tm.complete_task(task_id)
-        print(f"完成任务成功: {completed_task['title']}")
+    # 测试环境变量
+    api_key = os.getenv('OPENAI_API_KEY')
+    print(f"OpenAI API Key: {'已设置' if api_key else '未设置'}")
     
-    print("TaskManager 测试通过!")
+    # 导入 SmartNotion
+    from main import SmartNotion
+    print("SmartNotion 导入成功")
+    
+    # 创建实例
+    app = SmartNotion()
+    print("SmartNotion 实例创建成功")
+    
+    # 测试简单功能
+    print("\n测试任务处理...")
+    print("开始调用 process_input")
+    test_input = "测试任务"
+    result = app.process_input(test_input)
+    print("process_input 调用完成")
+    print(f"任务处理结果: {result}")
+    
+    print("\n测试每日总结...")
+    summary = app.get_daily_summary()
+    print(f"每日总结: {summary}")
+    
+    print("\n所有测试通过！")
+    
 except Exception as e:
-    print(f"TaskManager 测试失败: {e}")
-
-# 测试智能代理
-print("\n测试 TaskAgent:")
-try:
-    from agent import TaskAgent
-    agent = TaskAgent()
-    
-    # 测试输入分析
-    analysis = agent.analyze_input("我需要完成以下任务：1. 明天下午3点参加团队会议 2. 完成项目报告，优先级高")
-    print(f"分析结果: {analysis}")
-    
-    # 测试总结生成
-    summary = agent.generate_summary([])
-    print(f"总结结果: {summary}")
-    
-    print("TaskAgent 测试通过!")
-except Exception as e:
-    print(f"TaskAgent 测试失败: {e}")
-
-print("\n=== 测试完成 ===")
+    print('错误:', e)
+    traceback.print_exc()

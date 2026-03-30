@@ -71,25 +71,51 @@ if __name__ == "__main__":
     print("输入您的任务需求，或输入 'summary' 获取每日总结")
     print("输入 'exit' 退出程序")
     
+    # 测试模式：自动执行一些测试
+    print("\n=== 测试模式 ===")
+    print("正在测试任务处理功能...")
+    
+    # 测试1：添加任务
+    test_input = "明天早上9点开会，准备PPT"
+    print(f"\n测试输入: {test_input}")
+    result = app.process_input(test_input)
+    print(f"已创建 {result['tasks_created']} 个任务")
+    if result['notes']:
+        print(f"备注: {result['notes']}")
+    
+    # 测试2：获取每日总结
+    print("\n=== 每日总结 ===")
+    summary = app.get_daily_summary()
+    print(summary)
+    
+    print("\n测试完成！程序将进入交互式模式...")
+    print("输入 'exit' 退出程序")
+    
+    # 交互式模式
     while True:
-        user_input = input("\n请输入: ")
-        
-        if user_input.lower() == 'exit':
+        try:
+            user_input = input("\n请输入: ")
+            
+            if user_input.lower() == 'exit':
+                break
+            elif user_input.lower() == 'summary':
+                summary = app.get_daily_summary()
+                print("\n=== 每日总结 ===")
+                print(summary)
+            else:
+                result = app.process_input(user_input)
+                print(f"\n已创建 {result['tasks_created']} 个任务")
+                if result['notes']:
+                    print(f"备注: {result['notes']}")
+                print("\n当前任务列表:")
+                for task in result['all_tasks']:
+                    status = "完成" if task['completed'] else "未完成"
+                    print(f"- [{status}] {task['title']} (优先级: {task['priority']})")
+                    if task['description']:
+                        print(f"  描述: {task['description']}")
+                    if task['due_date']:
+                        print(f"  截止日期: {task['due_date']}")
+        except EOFError:
+            # 处理非交互式环境中的 EOFError
+            print("\n程序已退出")
             break
-        elif user_input.lower() == 'summary':
-            summary = app.get_daily_summary()
-            print("\n=== 每日总结 ===")
-            print(summary)
-        else:
-            result = app.process_input(user_input)
-            print(f"\n已创建 {result['tasks_created']} 个任务")
-            if result['notes']:
-                print(f"备注: {result['notes']}")
-            print("\n当前任务列表:")
-            for task in result['all_tasks']:
-                status = "完成" if task['completed'] else "未完成"
-                print(f"- [{status}] {task['title']} (优先级: {task['priority']})")
-                if task['description']:
-                    print(f"  描述: {task['description']}")
-                if task['due_date']:
-                    print(f"  截止日期: {task['due_date']}")
